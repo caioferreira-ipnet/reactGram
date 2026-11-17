@@ -8,6 +8,9 @@ const {
   getAllPhotos,
   getPhotoByUser,
   getPhotoById,
+  updatePhoto,
+  likePhoto,
+  searchPhotos,
 } = require("../controllers/PhotoController.jsx");
 
 // Middlewares
@@ -32,7 +35,12 @@ router.delete("/:id", authGuard, deletePhoto);
 router.get("/", authGuard, getAllPhotos);
 //get user photos
 router.get("/users/:id", authGuard, getPhotoByUser);
+//get image
+router.get("/search", authGuard, searchPhotos);
 //get photo by id
 router.get("/:id", authGuard, getPhotoById);
-
+//update photo
+router.put("/:id", authGuard, updatePhoto);
+//like a photo
+router.put("/like/:id", authGuard, likePhoto);
 module.exports = router;

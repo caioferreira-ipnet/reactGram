@@ -18,6 +18,18 @@ const photoValidations = () => {
   ];
 };
 
+//photo update validation
+const photoUpdateValidation = async () => {
+  return [
+    body("title")
+      .optional()
+      .isString()
+      .withMessage("O título é obrigatório")
+      .isLength({ min: 3 })
+      .withMessage("O título precisa ter no mínimo 3 caracteres"),
+  ];
+};
+
 module.exports = {
   photoValidations,
 };
