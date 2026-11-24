@@ -1,0 +1,32 @@
+#nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: black;
+  border-bottom: 1px solid #363636;
+  padding: 0.1em 1em;
+}
+
+#search-form {
+  width: 20%;
+}
+
+#search-form .input {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+#search-form svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #555;
+  pointer-events: none;
+}
+
+#nav-links {
+  display: flex;
+  gap: 1em;
+}
