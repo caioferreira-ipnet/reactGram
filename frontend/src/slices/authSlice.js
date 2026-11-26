@@ -10,18 +10,37 @@ const initialState = {
   loading: false,
 };
 
+//Register an user
 export const register = createAsyncThunk(
   "auth/register",
   async (user, thunkAPI) => {
     const data = await authService.register(user);
 
-    if (data.errors) {
+    if (!data || data.errors) {
       return thunkAPI.rejectWithValue(data.errors[0]);
     }
 
     return data;
   },
 );
+
+//Sign-in an user
+
+export const login = createAsyncThunk("auth/login", async (user, thunkAPI) => {
+  const data = await authService.login(user);
+
+  if (!data || data.errors) {
+    return thunkAPI.rejectWithValue(data.errors[0]);
+  }
+
+  return data;
+});
+
+//Logout an user
+export const logout = createAsyncThunk("auth/logout", async () => {
+  authService.logout();
+});
+
 export const authSlice = createSlice({
   name: "auth",
   initialState,
@@ -45,6 +64,28 @@ export const authSlice = createSlice({
         state.user = action.payload;
       })
       .addCase(register.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+        state.success = false;
+        state.user = null;
+      })
+      .addCase(logout.fulfilled, (state) => {
+        state.loading = false;
+        state.error = false;
+        state.success = false;
+        state.user = null;
+      })
+      .addCase(login.pending, (state) => {
+        state.loading = true;
+        state.error = false;
+      })
+      .addCase(login.fulfilled, (state, action) => {
+        state.loading = false;
+        state.success = true;
+        state.error = false;
+        state.user = action.payload;
+      })
+      .addCase(login.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
         state.success = false;
