@@ -10,6 +10,7 @@ import Footer from "./components/Footer/Footer.jsx";
 //Hooks
 import { useAuth } from "./hooks/useAuth.js";
 import EditProfile from "./pages/EditProfile/EditProfile.jsx";
+import Profile from "./pages/Profile/Profile.jsx";
 function App() {
   const { auth, loading } = useAuth();
   if (loading) {
@@ -36,6 +37,10 @@ function App() {
             <Route
               path="/profile"
               element={auth ? <EditProfile /> : <Navigate to="/login" />}
+            />
+            <Route
+              path="/users/:id"
+              element={auth ? <Profile /> : <Navigate to="/" />}
             />
           </Routes>
         </div>

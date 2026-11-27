@@ -22,7 +22,11 @@ const photoValidations = () => {
 const photoUpdateValidation = async () => {
   return [
     body("title")
-      .optional()
+      .not()
+      .equals("undefined")
+      .withMessage("O título é obrigatório")
+      .notEmpty()
+      .withMessage("O título é obrigatório")
       .isString()
       .withMessage("O título é obrigatório")
       .isLength({ min: 3 })

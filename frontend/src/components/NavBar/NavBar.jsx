@@ -52,7 +52,11 @@ const NavBar = () => {
               </NavLink>
             </li>
             <li>
-              <span onClick={handleLogout} role="button">
+              <span
+                className="span-logout"
+                onClick={handleLogout}
+                role="button"
+              >
                 Sair
               </span>
             </li>

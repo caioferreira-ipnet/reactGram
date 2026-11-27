@@ -30,3 +30,9 @@
   display: flex;
   gap: 1em;
 }
+.span-logout {
+  cursor: pointer;
+}
+.span-logout:hover {
+  font-weight: bold;
+}
