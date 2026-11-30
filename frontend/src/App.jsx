@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Home from "./pages/Home/Home.jsx";
 import Login from "./pages/Auth/Login.jsx";
 import Register from "./pages/Auth/Register.jsx";
+import Photo from "./pages/Photo/Photo.jsx";
 //Components
 import NavBar from "./components/NavBar/NavBar.jsx";
 import Footer from "./components/Footer/Footer.jsx";
@@ -42,6 +43,10 @@ function App() {
               path="/users/:id"
               element={auth ? <Profile /> : <Navigate to="/" />}
             />
+            <Route
+              path="/photos/:id"
+              element={auth ? <Photo /> : <Navigate to="/login" />}
+            ></Route>
           </Routes>
         </div>
         <Footer />

@@ -2,7 +2,7 @@ import "./Profile.css";
 import { uploads } from "../../utils/config.js";
 import Message from "../../components/Message/Message.jsx";
 import { BsFillEyeFill, BsPencilFill, BsXLg } from "react-icons/bs";
-import { useState, useEffectEvent, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams, Link } from "react-router-dom";
 import { getUserDetails } from "../../slices/userSlice.js";
@@ -10,6 +10,8 @@ import {
   publishPhoto,
   resetMessage,
   getUserPhotos,
+  deletePhoto,
+  updatePhoto,
 } from "../../slices/photoSlice.js";
 const Profile = () => {
   const { id } = useParams();
@@ -25,6 +27,9 @@ const Profile = () => {
   const [title, setTitle] = useState("");
   const [image, setImage] = useState("");
   const newPhotoForm = useRef();
+  const [editId, setEditId] = useState("");
+  const [editImage, setEditImage] = useState("");
+  const [editTitle, setEditTitle] = useState("");
   const editPhotoForm = useRef();
 
   useEffect(() => {
@@ -34,6 +39,13 @@ const Profile = () => {
   if (loading) {
     return <p>Carregando...</p>;
   }
+
+  const resetComponentMessage = () => {
+    setTimeout(() => {
+      dispatch(resetMessage());
+    }, 2000);
+  };
+
   //Handle Submit
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -47,15 +59,45 @@ const Profile = () => {
     );
     dispatch(publishPhoto(formData));
     setTitle("");
-    setTimeout(() => {
-      dispatch(resetMessage());
-    }, 2000);
+    resetComponentMessage();
   };
   const handleFile = (e) => {
     e.preventDefault();
     const image = e.target.files[0];
     setImage(image);
   };
+
+  const handleUpdate = (e) => {
+    e.preventDefault();
+    const photoData = {
+      title: editTitle,
+      id: editId,
+    };
+    dispatch(updatePhoto(photoData));
+    resetComponentMessage();
+  };
+
+  const hideOrShowForms = () => {
+    newPhotoForm.current.classList.toggle("hide");
+    editPhotoForm.current.classList.toggle("hide");
+  };
+  const handleCancelEdit = () => {
+    hideOrShowForms();
+  };
+  const handleEdit = (photo) => {
+    if (editPhotoForm.current.classList.contains("hide")) {
+      hideOrShowForms();
+    }
+    setEditId(photo._id);
+    setEditTitle(photo.title);
+    setEditImage(photo.image);
+  };
+
+  const handleDelete = (id) => {
+    dispatch(deletePhoto(id));
+    resetComponentMessage();
+  };
+
   return (
     <div id="profile">
       <div className="profile-header">
@@ -68,30 +110,58 @@ const Profile = () => {
         <p>{user.bio}</p>
       </div>
       {id === userAuth._id && (
-        <div className="new-photo" ref={newPhotoForm}>
-          <h3>Compartilhe algum momento seu: </h3>
-          <form onSubmit={handleSubmit}>
-            <label>
-              <span>Título para a foto:</span>
+        <>
+          <div className="new-photo" ref={newPhotoForm}>
+            <h3>Compartilhe algum momento seu: </h3>
+            <form onSubmit={handleSubmit}>
+              <label>
+                <span>Título para a foto:</span>
+                <input
+                  type="text"
+                  placeholder="Insira um título"
+                  onChange={(e) => setTitle(e.target.value)}
+                  value={title}
+                />
+              </label>
+              <label>
+                <span>Imagem:</span>
+                <input type="file" onChange={handleFile} />{" "}
+              </label>
+              {!loadingPhoto && <input type="submit" value="Postar" />}
+              {loadingPhoto && (
+                <input type="submit" value="Aguarde..." disabled />
+              )}
+              {errorPhoto && <Message msg={errorPhoto} type="error" />}
+              {messagePhoto && <Message msg={messagePhoto} type="success" />}
+            </form>
+          </div>
+
+          <div className="edit-photo hide" ref={editPhotoForm}>
+            <p>Editando...</p>
+            {editImage && (
+              <img src={`${uploads}/photos/${editImage}`} alt={editTitle} />
+            )}
+            <form onSubmit={handleUpdate}>
               <input
                 type="text"
                 placeholder="Insira um título"
-                onChange={(e) => setTitle(e.target.value)}
-                value={title}
+                onChange={(e) => setEditTitle(e.target.value)}
+                value={editTitle || ""}
               />
-            </label>
-            <label>
-              <span>Imagem:</span>
-              <input type="file" onChange={handleFile} />{" "}
-            </label>
-            {!loadingPhoto && <input type="submit" value="Postar" />}
-            {loadingPhoto && (
-              <input type="submit" value="Aguarde..." disabled />
-            )}
-            {errorPhoto && <Message msg={errorPhoto} type="error" />}
-            {messagePhoto && <Message msg={messagePhoto} type="success" />}
-          </form>
-        </div>
+
+              {!loadingPhoto && <input type="submit" value="Atualizar Post" />}
+              <button
+                type="button"
+                className="cancel-btn"
+                onClick={handleCancelEdit}
+              >
+                Cancelar edição
+              </button>
+              {errorPhoto && <Message msg={errorPhoto} type="error" />}
+              {messagePhoto && <Message msg={messagePhoto} type="success" />}
+            </form>
+          </div>
+        </>
       )}
       <div className="user-photos">
         <h2>Fotos publicadas</h2>
@@ -105,7 +175,13 @@ const Profile = () => {
                 />
               )}
               {id === userAuth._id ? (
-                <p>Actions</p>
+                <div className="actions">
+                  <Link to={`/photos/${photo._id}`}>
+                    <BsFillEyeFill />
+                  </Link>
+                  <BsPencilFill onClick={() => handleEdit(photo)} />
+                  <BsXLg onClick={() => handleDelete(photo._id)} />
+                </div>
               ) : (
                 <Link className="btn" to={`/photos/${photo._id}`}>
                   Ver

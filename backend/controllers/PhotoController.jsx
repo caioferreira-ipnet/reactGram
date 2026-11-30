@@ -14,7 +14,7 @@ const insertPhoto = async (req, res) => {
     image,
     title,
     userId: user._id,
-    userName: user.name,
+    username: user.name,
   });
   if (!newPhoto) {
     res.status(422).json({
