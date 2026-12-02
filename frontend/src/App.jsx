@@ -5,6 +5,7 @@ import Home from "./pages/Home/Home.jsx";
 import Login from "./pages/Auth/Login.jsx";
 import Register from "./pages/Auth/Register.jsx";
 import Photo from "./pages/Photo/Photo.jsx";
+import Search from "./pages/Search/Search.jsx";
 //Components
 import NavBar from "./components/NavBar/NavBar.jsx";
 import Footer from "./components/Footer/Footer.jsx";
@@ -46,6 +47,10 @@ function App() {
             <Route
               path="/photos/:id"
               element={auth ? <Photo /> : <Navigate to="/login" />}
+            ></Route>
+            <Route
+              path="/search"
+              element={auth ? <Search /> : <Navigate to="/login" />}
             ></Route>
           </Routes>
         </div>

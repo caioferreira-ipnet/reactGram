@@ -11,10 +11,15 @@ const {
   updatePhoto,
   likePhoto,
   searchPhotos,
+  commentPhoto,
 } = require("../controllers/PhotoController.jsx");
 
 // Middlewares
-const { photoValidations } = require("../middlewares/photoValidations.jsx");
+const {
+  photoValidations,
+  photoUpdateValidation,
+  commentValidation,
+} = require("../middlewares/photoValidations.jsx");
 const authGuard = require("../middlewares/AuthGuard.jsx");
 const validate = require("../middlewares/handleValidations.jsx");
 const { imageUpload } = require("../middlewares/ImageUploads.jsx");
@@ -43,4 +48,12 @@ router.get("/:id", authGuard, getPhotoById);
 router.put("/:id", authGuard, updatePhoto);
 //like a photo
 router.put("/like/:id", authGuard, likePhoto);
+// Comment a photo
+router.put(
+  "/comment/:id",
+  authGuard,
+  commentValidation(),
+  validate,
+  commentPhoto,
+);
 module.exports = router;

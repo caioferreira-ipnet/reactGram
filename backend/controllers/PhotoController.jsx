@@ -118,8 +118,8 @@ const likePhoto = async (req, res) => {
   photo.likes.push(reqUser._id);
   photo.save();
   res.status(200).json({
-    photo: photo.id,
-    user: reqUser._id,
+    photoId: photo.id,
+    userId: reqUser._id,
     message: "A foto foi curtida",
   });
 };
@@ -131,6 +131,36 @@ const searchPhotos = async (req, res) => {
   res.status(200).json(photos);
 };
 
+// Comment a photo
+const commentPhoto = async (req, res) => {
+  const { id } = req.params;
+  const { comment } = req.body;
+
+  const reqUser = req.user;
+
+  const user = await User.findById(reqUser._id);
+  const photo = await Photo.findById(id);
+
+  if (!photo) {
+    return res.status(404).json({ errors: ["Foto não encontrada"] });
+  }
+
+  const userComment = {
+    comment,
+    userName: user.name,
+    userImage: user.profileImage,
+    userId: user._id,
+  };
+
+  photo.comments.push(userComment);
+  await photo.save();
+
+  res.status(200).json({
+    comment: userComment,
+    message: "O comentário foi adicionado com sucesso!",
+  });
+};
+
 module.exports = {
   insertPhoto,
   deletePhoto,
@@ -140,4 +170,5 @@ module.exports = {
   updatePhoto,
   likePhoto,
   searchPhotos,
+  commentPhoto,
 };

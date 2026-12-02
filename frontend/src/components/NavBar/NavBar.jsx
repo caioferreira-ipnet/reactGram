@@ -9,26 +9,37 @@ import "./NavBar.css";
 import { useAuth } from "../../hooks/useAuth.js";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, NavLink, Link } from "react-router-dom";
-
+import { useState } from "react";
 //Redux
 import { logout, reset } from "../../slices/authSlice.js";
 const NavBar = () => {
   const { auth } = useAuth();
   const { user } = useSelector((state) => state.auth);
   const navigate = useNavigate();
+  const [query, setQuery] = useState("");
   const dispatch = useDispatch();
   const handleLogout = () => {
     dispatch(logout());
     dispatch(reset());
     void navigate("/login");
   };
+  const handleSearch = (e) => {
+    e.preventDefault();
+    if (query) {
+      return navigate(`/search?q=${query}`);
+    }
+  };
   return (
     <nav id="nav">
       <Link to="/">ReactGram</Link>
-      <form id="search-form">
+      <form id="search-form" onSubmit={handleSearch}>
         <div className="input">
           <BsSearch />
-          <input type="text" placeholder="Pesquisar" />
+          <input
+            type="text"
+            placeholder="Pesquisar"
+            onChange={(e) => setQuery(e.target.value)}
+          />
         </div>
       </form>
       <ul id="nav-links">
